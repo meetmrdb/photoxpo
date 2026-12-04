@@ -31,7 +31,7 @@ Photoxpo is GPL v3 and ships free in three places. Each signs the app with a dif
 | IzzyOnDroid | nothing: it picks up the APK from the latest GitHub release once the app is added | our upload key |
 | F-Droid | nothing: F-Droid builds from the tag after a merge request to `fdroiddata` | F-Droid's key |
 
-Store text and the 512 px icon live in `fastlane/metadata/android/en-US/`, which F-Droid and IzzyOnDroid read directly. Copy the same text into Play Console. Add `changelogs/<versionCode>.txt` for every release. The privacy policy is `PRIVACY.md`; Play needs it at a public URL (the file on GitHub works once the repo is public).
+Store text, the 512 px icon, the 1024×500 feature graphic (`images/featureGraphic.png`) and the phone screenshots (`images/phoneScreenshots/1.png` to `6.png`) live in `fastlane/metadata/android/en-US/`, which F-Droid and IzzyOnDroid read directly. Copy the same text and images into Play Console. The screenshots are taken on the emulator with stock photos, never a real phone, and padded with the app background to 9:16 because Play rejects anything taller than 2:1. Add `changelogs/<versionCode>.txt` for every release. The privacy policy is `PRIVACY.md`; Play needs it at a public URL (the file on GitHub works once the repo is public).
 
 The app has no Google libraries (no Play Services, Firebase or billing), which is what F-Droid requires. Keep it that way, or put any such library in a separate Play-only build flavor.
 
@@ -48,6 +48,16 @@ Answers for the App content forms. They describe what the app does today; re-che
 
 ## First Play release
 
-New personal developer accounts must run a closed test with at least 12 testers for 14 days in a row before production. Upload the AAB to a closed testing track, invite testers by email list, and keep them opted in: a tester who leaves and rejoins restarts the count.
+New personal developer accounts must run a closed test with at least 12 testers for 14 days in a row before production. Photoxpo skipped this: it is published under the older **Intensive Data** developer account (signed in as meetmrdb@gmail.com), which predates the rule, so open testing was available straight away.
 
 Since 31 August 2026 new apps must target API 36.
+
+What was submitted on 2026-11-28 (versionCode 2, 1.0.1):
+
+- **Track:** open testing (public beta), all countries, full rollout. Release notes: "First public beta of Photoxpo. Back up your photos and videos to a USB-C drive you own, with every copy checked. Small previews stay on your phone. No cloud, no account, no internet permission."
+- **Store settings:** category Photography; contact email meetmrdb@gmail.com; website the GitHub repo; privacy policy `https://github.com/meetmrdb/photoxpo/blob/master/PRIVACY.md`. AI asset declaration: don't label assets.
+- **App content:** the answers above, plus no sign-in, IARC questionnaire as "All other app types" with every answer No (all-ages ratings), not a government, financial or health app, no advertising ID.
+- **Foreground service video:** Play wants a video per task. Both tasks point to `https://github.com/meetmrdb/photoxpo/releases/download/v1.0.1/photoxpo-backup-run-demo.mp4` (a Backup run and its notification on the emulator). Keep that release asset; deleting it breaks the declaration.
+- **Play App Signing** is on, so Google holds the app signing key.
+- **Automatic protection** (Play's installer check, which Play injects into the app) is off.
+- **Trader status:** the account owner must declare it by February 2027, or Google removes every app on the account.
