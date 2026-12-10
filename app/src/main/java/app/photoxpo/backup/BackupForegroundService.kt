@@ -47,15 +47,13 @@ class BackupForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         createChannel()
+        if (!ensureForeground()) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
         when (intent?.action) {
-            ACTION_STOP -> {
-                ensureForeground()
-                BackupController.get(this).pause()
-            }
-            else -> {
-                ensureForeground()
-                BackupController.get(this).beginRun()
-            }
+            ACTION_STOP -> BackupController.get(this).pause()
+            else -> BackupController.get(this).beginRun()
         }
         return START_NOT_STICKY
     }
@@ -99,14 +97,17 @@ class BackupForegroundService : Service() {
         }
     }
 
-    private fun ensureForeground() {
+    /**
+     * Promotes the service with the `connectedDevice` type: the run copies to a USB drive. Returns false,
+     * with the run marked as needing attention, if Android refuses.
+     */
+    private fun ensureForeground(): Boolean {
         val controller = BackupController.get(this)
         val notification = buildNotification(controller.state.value)
         if (promoted) {
             notificationManager().notify(NOTIFICATION_ID, notification)
-            return
+            return true
         }
-        var fellBack = false
         try {
             startForeground(
                 NOTIFICATION_ID,
@@ -114,28 +115,14 @@ class BackupForegroundService : Service() {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
             )
         } catch (security: SecurityException) {
-            startForeground(
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-            )
-            fellBack = true
+            controller.noteStartFailed(security)
+            return false
         } catch (notAllowed: android.app.ForegroundServiceStartNotAllowedException) {
-            startForeground(
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-            )
-            fellBack = true
+            controller.noteStartFailed(notAllowed)
+            return false
         }
         promoted = true
-        if (fellBack) {
-            controller.noteConnectedDeviceFallback()
-            notificationManager().notify(
-                NOTIFICATION_ID,
-                buildNotification(controller.state.value),
-            )
-        }
+        return true
     }
 
     private fun registerDriveWatch() {

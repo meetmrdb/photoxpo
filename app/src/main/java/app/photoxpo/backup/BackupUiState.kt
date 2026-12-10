@@ -22,9 +22,6 @@ const val MESSAGE_DRIVE_FULL = "Your Archive Drive is full."
 
 const val MESSAGE_CHOOSE_DRIVE = "Choose an Archive Drive first."
 
-const val MESSAGE_CONNECTED_DEVICE_FALLBACK =
-    "Backing up your photos. Keep your Archive Drive plugged in."
-
 enum class PauseReason {
     DriveOut,
     User,
@@ -138,7 +135,6 @@ fun BackupUiState.runStarted(
     filesToCopy: Int = 0,
     nowEpochMillis: Long = System.currentTimeMillis(),
 ): BackupUiState {
-    val kept = if (message == MESSAGE_CONNECTED_DEVICE_FALLBACK) message else null
     return copy(
         status = BackupStatus.Running,
         backedUpCount = 0,
@@ -146,7 +142,7 @@ fun BackupUiState.runStarted(
         stopReason = null,
         filesLeft = 0,
         driveStatus = driveStatus,
-        message = kept,
+        message = null,
         filesToCopy = null,
         videosToCopy = null,
         runStage = null,

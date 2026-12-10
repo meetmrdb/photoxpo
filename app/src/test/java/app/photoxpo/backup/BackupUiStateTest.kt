@@ -125,9 +125,9 @@ class BackupUiStateTest {
     }
 
     @Test
-    fun runStarted_clearsTheCountAndKeepsTheFallbackNote() {
+    fun runStarted_clearsTheCountAndTheMessage() {
         val started = BackupUiState(
-            message = MESSAGE_CONNECTED_DEVICE_FALLBACK,
+            message = MESSAGE_PAUSED_USER,
             backedUpCount = 5,
             lastBackedUpAtEpochMillis = 7L,
         ).runStarted(totalCount = 12, driveStatus = DriveStatus.Ready)
@@ -136,7 +136,7 @@ class BackupUiStateTest {
         assertEquals(12, started.totalCount)
         assertEquals(DriveStatus.Ready, started.driveStatus)
         assertEquals(7L, started.lastBackedUpAtEpochMillis)
-        assertEquals(MESSAGE_CONNECTED_DEVICE_FALLBACK, started.message)
+        assertNull(started.message)
         assertEquals("Backed up 0 of 12", backupProgressText(started))
     }
 
