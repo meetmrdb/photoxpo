@@ -300,10 +300,6 @@ class BackupController private constructor(
         }
     }
 
-    internal fun noteConnectedDeviceFallback() {
-        _state.update { it.copy(message = MESSAGE_CONNECTED_DEVICE_FALLBACK) }
-    }
-
     private suspend fun executeRun(uri: Uri) {
         if (shouldAbandon()) {
             finishAbandoned()
@@ -656,7 +652,7 @@ class BackupController private constructor(
         }
     }
 
-    private fun noteStartFailed(error: Exception) {
+    internal fun noteStartFailed(error: Exception) {
         _state.update {
             it.copy(
                 status = BackupStatus.NeedsAttention,

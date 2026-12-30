@@ -1,0 +1,1 @@
+Starting your first backup from setup now asks to show notifications, so you can see its progress and stop it. Backup runs use only the connected-device service type, for the USB-C drive.
