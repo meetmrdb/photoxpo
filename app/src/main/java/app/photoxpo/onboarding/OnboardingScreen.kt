@@ -68,6 +68,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.photoxpo.R
+import app.photoxpo.backup.rememberBackupStartFlow
 import app.photoxpo.core.PreviewPreset
 import app.photoxpo.drive.DrivePickResult
 import app.photoxpo.drive.rememberDrivePicker
@@ -161,6 +162,7 @@ fun OnboardingScreen(
             onFinished()
         }
     }
+    val startBackupAndFinish = rememberBackupStartFlow(onStart = finish)
     val back = { viewModel.onEvent(OnboardingEvent.Back) }
 
     Surface(
@@ -192,7 +194,7 @@ fun OnboardingScreen(
                 summary = readySummary(ui.onboarding),
                 onChooseDrive = pickDrive,
                 onChangePreviews = { viewModel.onEvent(OnboardingEvent.OpenPreviews) },
-                onFinish = finish,
+                onFinish = if (ui.onboarding.driveChosen) startBackupAndFinish else finish,
                 onBack = back,
             )
         }
